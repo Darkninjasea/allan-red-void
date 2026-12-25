@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://darkninjasea.github.io/allan-red-void/sitemap.xml

@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/SafePawsDemo-DnD-kXA3.js","assets/index-XPs8IXpw.js","assets/index-B76BNFjS.css","assets/Demo-DjS2mbzi.js","assets/Codex7Demo-CTrFzEXA.js"])))=>i.map(i=>d[i]);
+import{N as e,b as t,j as n}from"./index-XPs8IXpw.js";var r=e(n(),1),i={"safe-paws":r.lazy(()=>t(()=>import(`./SafePawsDemo-DnD-kXA3.js`),__vite__mapDeps([0,1,2,3]))),codex7:r.lazy(()=>t(()=>import(`./Codex7Demo-CTrFzEXA.js`),__vite__mapDeps([4,1,2,3])))};export{i as t};
