@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { MLink, MNavLink } from '@/app/morph'
 import { navRoutes, site } from '@/data/site'
-import { finePointer, prefersStill } from '@/lib/env'
+import { askedForLess, finePointer, prefersStill } from '@/lib/env'
 import { LocalTime } from './LocalTime'
 import { sound } from './sound'
 import { stage } from './stage'
+import { Stayed, VoidLine } from './VoidLine'
 
-export function Header() {
+export function Header({ still, onStill }: { still: boolean; onStill: (still: boolean) => void }) {
   const { pathname } = useLocation()
   const nav = useRef<HTMLElement>(null), mark = useRef<HTMLElement>(null)
   const [loud, setLoud] = useState(false)
@@ -25,7 +26,7 @@ export function Header() {
     <header className="top">
       <MLink to="/" className="name">{site.person.name}</MLink>
       <nav ref={nav} aria-label="Main"><i ref={mark} className="mark" aria-hidden="true" />{navRoutes.map((r) => <MNavLink key={r.path} to={r.path}>{r.label}</MNavLink>)}</nav>
-      <div className="top-end"><LocalTime /><button type="button" className="sound" aria-pressed={loud} onClick={() => setLoud(sound.toggle())}>{loud ? 'Sound on' : 'Sound off'}</button></div>
+      <div className="top-end"><LocalTime /><button type="button" className="sound motion" data-asked={askedForLess() || still || undefined} aria-pressed={!still} onClick={() => onStill(!still)}>{still ? 'Motion off' : 'Motion on'}</button><button type="button" className="sound" aria-pressed={loud} onClick={() => setLoud(sound.toggle())}>{loud ? 'Sound on' : 'Sound off'}</button></div>
     </header>
   )
 }
@@ -85,7 +86,8 @@ export function Footer() {
   return (
     <footer className="foot wrap">
       {pathname !== '/contact' && <div className="foot-call"><h2>Have a project in mind, or a question about one of mine?</h2><div className="row"><MLink to="/contact" className="button">Write to me</MLink><CopyButton text={site.email} label="Copy my email address" /></div></div>}
-      <div className="foot-end"><p>{site.person.fullName}, {site.person.location}</p><p>{site.name}, {site.version}. {site.tagline}</p>{site.socials.length > 0 && <ul>{site.socials.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="me noreferrer">{s.label}</a></li>)}</ul>}</div>
+      <VoidLine />
+      <div className="foot-end"><p>{site.person.fullName}, {site.person.location}</p><Stayed />{site.socials.length > 0 && <ul>{site.socials.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="me noreferrer">{s.label}</a></li>)}</ul>}</div>
     </footer>
   )
 }

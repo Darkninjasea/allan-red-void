@@ -37,7 +37,7 @@ function usePageChange() {
   }, [key, kind])
 }
 
-export function App() {
+export function App({ still, onStill }: { still: boolean; onStill: (still: boolean) => void }) {
   const { pathname } = useLocation()
   usePageChange()
   return (
@@ -46,7 +46,7 @@ export function App() {
       <Hologram />
       <Frame />
       <Sight />
-      <Header />
+      <Header still={still} onStill={onStill} />
       <Catch resetKey={pathname}>
         <Suspense fallback={<main className="wrap loading" role="status">Loading</main>}>
           <Routes>

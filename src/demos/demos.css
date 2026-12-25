@@ -129,4 +129,4 @@
   .try .codex { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .try .codex > nav { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 0.75rem; } .try .codex > nav > b { width: 100%; padding: 0 0.25rem 0.35rem; } .try .codex > nav button { gap: 0.5rem; padding: 0 0.8rem; }
 }
-@media (prefers-reduced-motion: reduce) { .demo * { animation: none !important; } }
+

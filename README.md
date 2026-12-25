@@ -18,8 +18,8 @@ npm test           # browser checks against dist/ (needs Chrome; set CHROME=/pat
 
 | To add | Do this |
 | --- | --- |
-| Project screenshots | Put them in `public/projects/<slug>/`, then list them under `screenshots` in `src/data/projects.ts`. They are shown in the case study |
-| Your photograph | Put it in `public/`, then set `portrait` in `src/data/site.ts`. It appears in the personal file on About |
+| Project screenshots | Put them in `public/projects/` at 1280 x 800, then list them under `screenshots` in `src/data/projects.ts`. They are shown in the case study |
+| Your photograph | Put it in `public/`, then set `portrait` in `src/data/site.ts`. It appears beside the personal file on About |
 | Live links | `liveUrl` in `src/data/projects.ts` |
 | Social links, availability | `socials` and `availability` in `src/data/site.ts` |
 | Dates on the journey | `when` in `src/data/journey.ts` |
@@ -50,7 +50,7 @@ Set `VITE_SITE_URL` to your live address in the host's environment variables, th
 - `<Pane>` is a plate with two cut corners that unfolds when first seen. `<Decode>` is a heading that resolves out of code; the real text is always there for screen readers.
 - Every number on the frame is measured in the visitor's browser. Never add invented readouts.
 - One typeface: Chakra Petch, self-hosted. The demos keep their own, because they are separate software.
-- Sound is off until the visitor turns it on. With reduced motion everything is still and complete.
+- Sound is off until the visitor turns it on. Motion is on for everyone, whatever the system setting says, and the Motion button turns it off; then everything is still and complete.
 
 ```
 src/
@@ -60,5 +60,6 @@ src/
   lab/       experiments; lab/mask holds the live 3D mask
   pages/     one file per page
   data/      everything factual about Allan
-scripts/render/   the 3D model behind the mask points and the pet pictures
+scripts/render/   the 3D models behind the pet pictures
+scripts/mask-points.mjs   scatters the hologram's points over the lab's 3D mask; run it after changing the mask
 ```

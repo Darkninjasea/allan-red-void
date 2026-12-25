@@ -21,56 +21,37 @@ export interface PlateSpec {
   points: P[]
 }
 
-const g = (d: number, s: number) => Math.exp(-(d * d) / (s * s))
+/** Smooth minimum: where two flat faces meet, the crease gets a small machined bevel. */
+const smin = (a: number, b: number, k = 0.05) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25 }
 
-/** Height of the face at a point of the front view. */
+/** Height of the face at a point of the front view: flat machined faces, folded around a keel down the middle. */
 export function faceZ(x: number, y: number): number {
   const ax = Math.abs(x)
-  let z = 1.05 * Math.sqrt(Math.max(0.015, 1 - (ax / 1.24) ** 2 - (y / 2.15) ** 2))
-  z += 0.3 * g(x, 0.13) * g(y + 0.32, 0.34)
-  z += 0.13 * g(y - (0.16 + ax * 0.5), 0.13) * g(ax - 0.4, 0.5)
-  z += 0.15 * g(ax - 0.56, 0.24) * g(y + 0.17, 0.2)
-  z -= 0.17 * g(ax - 0.44, 0.22) * g(y + 0.7, 0.24)
-  z -= 0.16 * g(ax - 0.4, 0.2) * g(y - 0.12, 0.12)
-  z += 0.12 * g(x, 0.36) * g(y + 0.8, 0.26)
-  z += 0.2 * g(x, 0.2) * g(y + 1.5, 0.32)
-  z += 0.07 * g(x, 0.1) * g(y - 0.8, 0.5)
-  return z
+  let z = smin(1.2 - 0.42 * ax, 1.72 - 1.3 * ax)
+  z = smin(z, 3.1 - 2.75 * ax)
+  z = smin(z, 1.46 - 0.3 * ax - 0.52 * y)
+  z = smin(z, 1.62 - 0.75 * ax + 0.42 * y)
+  return Math.max(z, -0.2)
 }
 
-export const EYE: P[] = [
-  [0.155, -0.015], [0.27, 0.105], [0.48, 0.215], [0.7, 0.315], [0.62, 0.17], [0.5, 0.075], [0.34, 0.005],
-]
+/** One band of glass from ear to ear, dropping to a point at the nose. */
+export const VISOR: P[] = [[0, 0.13], [0.3, 0.19], [0.8, 0.42], [1.09, 0.64], [1.1, 0.4], [0.88, 0.14], [0.42, -0.07], [0.15, -0.13], [0, -0.26]]
+
+const slat = (i: number): PlateSpec => ({ id: `slat-${i}`, group: 'backend', finish: i % 2 ? 'bone' : 'iron', side: 'pair', lift: 0.03 - i * 0.012,
+  points: ([[0.035, -0.98], [0.16, -0.86], [0.33, -0.73], [0.4, -0.8], [0.2, -0.95], [0.035, -1.08]] as P[]).map(([x, y]): P => [x + (x > 0.1 ? i * 0.025 : 0), y - i * 0.145]) })
 
 export const PLATES: PlateSpec[] = [
-  { id: 'crest', group: 'database', finish: 'iron', side: 'mid', lift: 0.07,
-    points: [[0, 1.72], [0.07, 1.3], [0.17, 1.06], [0.115, 0.72], [0.12, 0.45], [0.05, 0.2], [0, 0.1]] },
-  { id: 'nose', group: 'database', finish: 'bone', side: 'mid', lift: 0.03,
-    points: [[0, 0.06], [0.055, 0.12], [0.1, -0.02], [0.13, -0.28], [0.2, -0.44], [0.11, -0.52], [0, -0.63]] },
-  { id: 'forehead', group: 'frontend', finish: 'bone', side: 'pair',
-    points: [[0.19, 1.02], [0.33, 1.2], [0.42, 1.0], [0.6, 0.98], [0.72, 0.72], [0.46, 0.5], [0.15, 0.3], [0.145, 0.7]] },
-  { id: 'brow', group: 'tools', finish: 'iron', side: 'pair', lift: 0.09,
-    points: [[0.075, 0.13], [0.16, 0.27], [0.46, 0.46], [0.78, 0.66], [1.14, 0.98], [0.93, 0.5], [0.74, 0.36], [0.47, 0.25], [0.26, 0.14], [0.13, 0.01]] },
-  { id: 'temple', group: 'tools', finish: 'iron', side: 'pair',
-    points: [[0.97, 0.5], [1.09, 0.56], [1.12, 0.12], [1.06, -0.26], [0.84, 0.02], [0.78, 0.3]] },
-  { id: 'cheekbone', group: 'frontend', finish: 'bone', side: 'pair', lift: 0.03,
-    points: [[0.13, -0.05], [0.33, -0.035], [0.52, 0.035], [0.66, 0.14], [0.75, 0.29], [0.8, 0.0], [1.03, -0.3], [0.93, -0.55], [0.72, -0.36], [0.52, -0.34], [0.23, -0.41], [0.16, -0.27]] },
-  { id: 'cheek', group: 'frontend', finish: 'iron', side: 'pair', lift: -0.01,
-    points: [[0.25, -0.46], [0.52, -0.39], [0.7, -0.41], [0.9, -0.6], [0.84, -0.95], [0.66, -1.3], [0.56, -0.92], [0.4, -0.7]] },
-  { id: 'lip', group: 'backend', finish: 'bone', side: 'mid', lift: 0.05,
-    points: [[0, -0.67], [0.12, -0.565], [0.22, -0.48], [0.37, -0.71], [0.53, -0.94], [0.56, -1.12], [0.38, -0.93], [0.2, -0.82], [0, -0.79]] },
-  { id: 'fang-a', group: 'backend', finish: 'bone', side: 'pair', lift: 0.0,
-    points: [[0.015, -0.81], [0.115, -0.825], [0.1, -0.93], [0.065, -1.0], [0.03, -0.93]] },
-  { id: 'fang-b', group: 'backend', finish: 'bone', side: 'pair', lift: 0.03,
-    points: [[0.13, -0.825], [0.255, -0.87], [0.25, -1.0], [0.205, -1.2], [0.16, -1.0]] },
-  { id: 'fang-c', group: 'backend', finish: 'bone', side: 'pair', lift: 0.0,
-    points: [[0.275, -0.88], [0.37, -0.945], [0.37, -1.05], [0.345, -1.13], [0.3, -1.03]] },
-  { id: 'fang-d', group: 'backend', finish: 'bone', side: 'pair', lift: -0.01,
-    points: [[0.39, -0.955], [0.47, -1.04], [0.47, -1.13], [0.45, -1.2], [0.405, -1.1]] },
-  { id: 'chin', group: 'backend', finish: 'iron', side: 'mid', lift: 0.05,
-    points: [[0, -1.1], [0.09, -1.15], [0.2, -1.27], [0.32, -1.19], [0.46, -1.26], [0.6, -1.2], [0.6, -1.42], [0.38, -1.62], [0.16, -1.76], [0, -2.08]] },
-  { id: 'chinblade', group: 'backend', finish: 'bone', side: 'mid', lift: 0.13,
-    points: [[0, -1.3], [0.08, -1.42], [0.05, -1.7], [0, -1.98]] },
+  { id: 'crest', group: 'database', finish: 'iron', side: 'mid', lift: 0.09, points: [[0, 1.8], [0.07, 1.36], [0.17, 1.02], [0.12, 0.62], [0.17, 0.35], [0, 0.2]] },
+  { id: 'forehead', group: 'frontend', finish: 'bone', side: 'pair', lift: 0.02, points: [[0.19, 1.0], [0.36, 1.2], [0.52, 1.06], [0.62, 0.84], [0.5, 0.56], [0.2, 0.4], [0.14, 0.62]] },
+  { id: 'crown', group: 'frontend', finish: 'iron', side: 'pair', lift: 0, points: [[0.55, 1.06], [0.76, 0.98], [0.94, 0.72], [0.55, 0.55], [0.67, 0.84]] },
+  { id: 'brow', group: 'tools', finish: 'bone', side: 'pair', lift: 0.12, points: [[0.03, 0.17], [0.3, 0.23], [0.8, 0.46], [1.1, 0.68], [1.3, 1.06], [0.95, 0.68], [0.5, 0.45], [0.19, 0.34]] },
+  { id: 'side', group: 'tools', finish: 'iron', side: 'pair', lift: 0.02, points: [[0.92, 0.13], [1.09, 0.32], [1.12, -0.05], [1.06, -0.44], [0.93, -0.2]] },
+  { id: 'nose', group: 'database', finish: 'iron', side: 'mid', lift: 0.07, points: [[0, -0.31], [0.13, -0.19], [0.21, -0.42], [0.13, -0.8], [0, -0.92]] },
+  { id: 'cheek', group: 'frontend', finish: 'bone', side: 'pair', lift: 0.05, points: [[0.18, -0.18], [0.42, -0.12], [0.87, 0.09], [0.89, -0.2], [1.02, -0.45], [0.7, -0.44], [0.34, -0.62], [0.25, -0.42]] },
+  { id: 'gill-a', group: 'backend', finish: 'iron', side: 'pair', lift: 0.03, points: [[0.38, -0.65], [0.7, -0.49], [1.02, -0.5], [1.0, -0.62], [0.72, -0.6], [0.44, -0.74]] },
+  { id: 'jaw', group: 'backend', finish: 'iron', side: 'pair', lift: 0.05, points: [[0.47, -0.79], [0.73, -0.65], [0.98, -0.67], [0.88, -1.06], [0.6, -1.42], [0.52, -1.1]] },
+  slat(0), slat(1), slat(2),
+  { id: 'chin', group: 'backend', finish: 'bone', side: 'mid', lift: 0.08, points: [[0, -1.55], [0.2, -1.42], [0.44, -1.24], [0.57, -1.47], [0.3, -1.7], [0.12, -1.9], [0, -2.08]] },
 ]
 
 function densify(points: P[], max: number): P[] {
@@ -130,7 +111,7 @@ function tessellate(verts: P[], tris: number[][], max: number): number[][] {
 
 const uvOf = (x: number, y: number) => [(x + 1.3) / 2.6, (y + 2.1) / 3.9]
 
-export function wrapPlate(outline: P[], lift = 0, depth = 0.13, chamfer = 0.02, max = 0.075): THREE.BufferGeometry {
+export function wrapPlate(outline: P[], lift = 0, depth = 0.13, chamfer = 0.022, max = 0.05): THREE.BufferGeometry {
   let pts = outline
   if (THREE.ShapeUtils.area(pts.map(([x, y]) => new THREE.Vector2(x, y))) < 0) pts = [...pts].reverse()
   const outer = densify(pts, max)
@@ -172,31 +153,19 @@ export function wrapPlate(outline: P[], lift = 0, depth = 0.13, chamfer = 0.02, 
 export const mirror = (points: P[]): P[] => points.map(([x, y]) => [-x, y])
 export const closeMid = (points: P[]): P[] => [...points, ...points.filter(([x]) => x > 0).reverse().map(([x, y]): P => [-x, y])]
 
-/** A ridged, tapering horn swept along a curve. */
-export function hornGeometry(curve: THREE.Curve<THREE.Vector3>, radius: number, rings: number, seg = 72, radial = 14) {
-  const frames = curve.computeFrenetFrames(seg, false)
-  const pos: number[] = [], uv: number[] = [], index: number[] = []
+/** One length of a blade swept along a curve: a flat diamond in section, thickest at the root, with hard edges. */
+export function bladeGeometry(curve: THREE.Curve<THREE.Vector3>, radius: (t: number) => number, t0: number, t1: number, seg = 16) {
+  const frames = curve.computeFrenetFrames(200, false), pos: number[] = [], uv: number[] = [], rows: THREE.Vector3[][] = []
   for (let i = 0; i <= seg; i++) {
-    const t = i / seg
-    const c = curve.getPointAt(t)
-    const ridge = 1 + 0.13 * (1 - ((t * rings) % 1)) * Math.max(0, 1 - t * 1.25)
-    const r = radius * Math.pow(1 - t, 0.72) * ridge + 0.002
-    for (let j = 0; j <= radial; j++) {
-      const a = (j / radial) * Math.PI * 2
-      const p = c.clone()
-        .addScaledVector(frames.normals[i], Math.cos(a) * r)
-        .addScaledVector(frames.binormals[i], Math.sin(a) * r * 0.82)
-      pos.push(p.x, p.y, p.z); uv.push(j / radial, t * 2)
-      if (i < seg && j < radial) {
-        const k = i * (radial + 1) + j
-        index.push(k, k + 1, k + radial + 1, k + 1, k + radial + 2, k + radial + 1)
-      }
-    }
+    const t = t0 + ((t1 - t0) * i) / seg, c = curve.getPointAt(t), k = Math.round(t * 200), cap = i === 0 || i === seg ? 0.86 : 1
+    const r = radius(t) * cap, forward = new THREE.Vector3(0, 0, 1).addScaledVector(frames.tangents[k], -frames.tangents[k].z).normalize(), across = new THREE.Vector3().crossVectors(frames.tangents[k], forward)
+    rows.push([[0, 1], [1.05, 0.18], [0.55, -0.75], [-0.55, -0.75], [-1.05, 0.18]].map(([a, b]) => c.clone().addScaledVector(across, a * r).addScaledVector(forward, b * r * 0.9)))
   }
+  const tri = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => { for (const p of [a, b, c]) { pos.push(p.x, p.y, p.z); uv.push(0.02, 0.02) } }
+  const n = rows[0].length
+  for (let i = 0; i < seg; i++) for (let j = 0; j < n; j++) { const a = rows[i][j], b = rows[i][(j + 1) % n], c = rows[i + 1][(j + 1) % n], d = rows[i + 1][j]; tri(a, b, c); tri(a, c, d) }
+  for (let j = 1; j < n - 1; j++) { tri(rows[0][0], rows[0][j + 1], rows[0][j]); tri(rows[seg][0], rows[seg][j], rows[seg][j + 1]) }
   const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  geo.setIndex(index)
-  geo.computeVertexNormals()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals()
   return geo
 }

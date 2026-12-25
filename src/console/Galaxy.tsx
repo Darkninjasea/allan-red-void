@@ -22,7 +22,7 @@ const stars: V[] = (() => {
   return p
 })()
 
-/** Skills as a small star system: three projects, and every tool tied to the ones that use it. The table below says the same in words. */
+/** Skills as a small star system: three projects, and every tool tied to the ones that use it. The table below covers every project in words. */
 export function Galaxy() {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null)
   const [pick, setPick] = useState<Place | null>(null), chosen = useRef(pick)
@@ -48,6 +48,8 @@ export function Galaxy() {
         })
         dodge[i] += (want - dodge[i]) * Math.min(1, dt * 5 || 1); p[1] += dodge[i]
       })
+      // Neither do two names share one spot.
+      for (let i = 0; i < star.length; i++) for (let j = i + 1; j < star.length; j++) { const a = star[i], b = star[j], gap = b[1] - a[1]; if (Math.abs(a[0] - b[0]) < (names[i].offsetWidth + names[j].offsetWidth) / 2 + 6 && Math.abs(gap) < 25) { const push = (25 - Math.abs(gap)) / 2, s = gap < 0 ? -1 : 1; a[1] -= push * s; b[1] += push * s } }
       hubs.forEach((q, i) => { glow[i] += ((chosen.current === null || chosen.current === q.name ? 1 : 0.1) - glow[i]) * Math.min(1, dt * 7 || 1) })
       const lit = tools.map(() => 0)
       hubs.forEach((q, k) => tools.forEach((tool, i) => {
@@ -72,7 +74,7 @@ export function Galaxy() {
       if (!hold) { spin *= Math.pow(0.2, dt); turn += spin * dt + (Math.sin(t * 0.22) * 0.5 - turn) * dt * 0.5; tilt += (0.12 - tilt) * dt * 0.8 }
       draw(dt); raf = on ? requestAnimationFrame(loop) : 0
     }
-    const size = new ResizeObserver(() => { w = el.clientWidth; h = el.clientHeight; const d = Math.min(devicePixelRatio, 2); cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); sx = Math.min(w * 0.27, 430); sy = h * 0.32; draw(0) })
+    const size = new ResizeObserver(() => { w = el.clientWidth; h = el.clientHeight; const d = Math.min(devicePixelRatio, 2); cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); sx = Math.min(w * 0.27, 430); sy = h * (w < 600 ? 0.37 : 0.32); draw(0) })
     const seen = new IntersectionObserver(([e]) => { on = e.isIntersecting && !still; if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(loop) } })
     size.observe(el); seen.observe(el)
     const down = (e: PointerEvent) => { if (!still) hold = { x: e.clientX, y: e.clientY } }

@@ -1,5 +1,5 @@
 /**
- * Renders the still images: the mask cut-out, the portrait stand-in, the share image and the phone icon.
+ * Renders the still images: the mask for browsers without 3D, the share image and the phone icon.
  * Run `npm run dev` in one terminal, then `node scripts/render-assets.mjs` in another. Set CHROME to your browser if needed.
  */
 import { readFile, writeFile } from 'node:fs/promises'
@@ -18,7 +18,7 @@ async function mask(file, width, height, turn, ground) {
     canvas.style.cssText = `position:fixed;inset:0;width:${width}px;height:${height}px`
     document.body.append(canvas)
     const scene = new MaskScene(canvas, { lite: false, still: true })
-    scene.state.turn = turn; scene.draw()
+    scene.state.turn = turn; scene.time = 2.2; scene.draw()
     const copy = Object.assign(document.createElement('canvas'), { width, height }), c = copy.getContext('2d')
     if (ground) { c.fillStyle = ground; c.fillRect(0, 0, width, height) }
     c.drawImage(canvas, 0, 0, width, height)
@@ -31,9 +31,10 @@ await mask('mask-cutout.webp', 1100, 1300, -0.42)
 
 const share = await browser.newPage({ viewport: { width: 1200, height: 630 } })
 await share.goto(`${base}/`)
-await share.evaluate(() => {
-  document.body.innerHTML = `<div style="position:fixed;inset:0;background:#d00b24;color:#fff;overflow:hidden"><img src="/mask/wall.webp" style="position:absolute;right:0;top:0;width:1260px;max-width:none"><p style="position:absolute;left:64px;top:56px;font-size:34px;font-weight:600;margin:0">Allan E. Arcilla Jr.</p><p style="position:absolute;left:62px;bottom:52px;margin:0;width:700px;max-width:none;font-size:84px;line-height:.98;letter-spacing:-.045em;font-weight:640">Creative developer in Antipolo City</p></div>`
-})
+const art = await readFile(out('mask-cutout.webp'), 'base64')
+await share.evaluate((art) => {
+  document.body.innerHTML = `<div style="position:fixed;inset:0;z-index:99;background:#060b12;color:#e4f0f7;overflow:hidden"><img src="data:image/webp;base64,${art}" style="position:absolute;right:-20px;top:-70px;height:790px;width:auto;max-width:none;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent)"><p style="position:absolute;left:64px;top:210px;font-size:78px;line-height:1;font-weight:700;margin:0;max-width:none;white-space:nowrap">Allan E.<br>Arcilla Jr.</p><p style="position:absolute;left:66px;top:392px;margin:0;font-size:34px;color:#9db4c4">Creative developer in Antipolo City</p><i style="position:absolute;left:66px;top:170px;width:120px;height:5px;background:#ff3355"></i></div>`
+}, art)
 await share.waitForTimeout(800)
 await share.screenshot({ path: out('og.jpg').pathname, type: 'jpeg', quality: 86 })
 await share.setViewportSize({ width: 180, height: 180 })

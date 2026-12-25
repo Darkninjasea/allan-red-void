@@ -11,12 +11,13 @@ const server = await preview({ preview: { port: 4199 } })
 const base = 'http://localhost:4199'
 const axe = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-const paths = ['/', '/work', '/work/safe-paws', '/work/codex7', '/about', '/skills', '/lab', '/contact', '/no-such-page']
+const paths = ['/', '/work', '/work/safe-paws', '/work/codex7', '/work/solo-living-schedule', '/work/echo-atlas', '/work/my-digital-twin', '/work/guinea-pig-bot-hq', '/work/pocket-planet', '/about', '/skills', '/lab', '/contact', '/no-such-page']
 let bad = 0
 const ok = (name, pass, more = '') => { if (!pass) bad++; console.log(`${pass ? 'pass' : 'FAIL'}  ${name}${more && !pass ? `\n      ${more}` : ''}`) }
 
 async function open(path, { width = 1280, height = 760, touch = false, still = true } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch, reducedMotion: still ? 'reduce' : 'no-preference' })
+  if (still) await context.addInitScript(() => localStorage.setItem('motion', 'off'))
   const page = await context.newPage()
   const problems = []
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
@@ -89,7 +90,7 @@ for (const [name, size] of [['computer', { width: 1366, height: 768 }], ['phone'
   if (!size.touch) {
     ok('clock: shows the time in Antipolo', /^\d{1,2}:\d\d:\d\d [AP]M$/.test((await page.locator('.local [role=timer]').textContent()).replace(/\s/g, ' ')))
     ok('readouts are measured', await page.evaluate(() => { const d = [...document.querySelectorAll('.frame dd')].map((e) => e.textContent); return Number(d[0]) > 0 && Number(d[1].replace(',', '')) > 5000 && d[2] === `${innerWidth} x ${innerHeight}` }))
-    await page.click('.sound'); ok('sound turns on and off', await page.getAttribute('.sound', 'aria-pressed') === 'true'); await page.click('.sound')
+    await page.click('.sound:not(.motion)'); ok('sound turns on and off', await page.getAttribute('.sound:not(.motion)', 'aria-pressed') === 'true'); await page.click('.sound:not(.motion)')
   }
   await page.click('header nav >> text="About"'); await page.waitForURL('**/about')
   ok(`${name}: page change lands on About, at the top`, await page.waitForFunction(() => document.querySelector('h1')?.textContent.includes('I learn by building') && scrollY === 0 && !document.documentElement.classList.contains('leaving'), null, { timeout: 8000 }).then(() => true, () => false))
@@ -101,6 +102,19 @@ for (const [name, size] of [['computer', { width: 1366, height: 768 }], ['phone'
     ok(`${name}: every plate on ${path} has opened`, await page.evaluate(() => [...document.querySelectorAll('.pane')].every((e) => e.dataset.seen === '' && getComputedStyle(e).opacity === '1')))
   }
   ok(`${name}: no console errors`, !problems.length, problems.join('\n      '))
+  await close()
+}
+{
+  const { page, close } = await open('/work')
+  ok('work: all seven projects are listed', (await page.locator('.work').count()) === 7)
+  const seen = []
+  await page.goto(base + '/work/safe-paws')
+  for (let i = 0; i < 7; i++) { seen.push(await page.locator('main h1 .hidden').innerText()); await page.click('.next a'); await page.waitForFunction((t) => document.querySelector('main h1 .hidden')?.textContent !== t, seen[i]) }
+  ok('next project goes round all seven and returns', new Set(seen).size === 7 && (await page.locator('main h1 .hidden').innerText()) === 'Safe Paws', seen.join(', '))
+  await page.goto(base + '/work/guinea-pig-bot-hq'); await page.locator('.shot button').first().click(); ok('screens: one opens to full size', await page.locator('dialog.viewer img').isVisible())
+  const first = await page.getAttribute('dialog.viewer img', 'src'); await page.keyboard.press('ArrowRight'); ok('screens: arrow key shows the next', (await page.getAttribute('dialog.viewer img', 'src')) !== first)
+  await page.keyboard.press('Escape'); ok('screens: Escape closes it and returns to the picture', !(await page.locator('dialog.viewer').isVisible()) && await page.evaluate(() => !!document.activeElement.closest('.shot')))
+  await page.goto(base + '/'); for (const id of ['solo-living-schedule', 'pocket-planet']) { await page.click(`#tab-${id}`); ok(`home: ${id} can be chosen and opened`, (await page.getAttribute('.deck-panel .button', 'href')).endsWith(id)) }
   await close()
 }
 {
@@ -138,10 +152,37 @@ for (const [name, size] of [['computer', { width: 1366, height: 768 }], ['phone'
   await close()
 }
 {
+  // A computer whose system-wide animation switch is off still gets the full site, and the Motion button turns it off for those who want that.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 860 }, reducedMotion: 'reduce' }), page = await context.newPage(), moving = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)
+  await page.goto(base + '/about'); await page.waitForTimeout(1500); await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(1500)
+  ok('motion: runs even when the system switch is off', (await moving()) > 3)
+  const a = await page.locator('.hole').screenshot(); await page.waitForTimeout(700)
+  ok('black hole: drawn and turning', (await page.locator('.hole[data-on]').count()) === 1 && !a.equals(await page.locator('.hole').screenshot()))
+  await page.click('text=Motion on'); await page.waitForTimeout(600); ok('motion: the button stops it', (await moving()) === 0 && await page.isVisible('text=Motion off'))
+  await page.reload(); await page.waitForTimeout(800); ok('motion: the choice is remembered', await page.isVisible('text=Motion off')); await page.click('text=Motion off'); await page.waitForTimeout(800); ok('motion: and can be turned on again', await page.isVisible('text=Motion on'))
+  await context.close()
+}
+{
+  const { page, close } = await open('/skills', { still: false })
+  await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(1200); await page.click('.void-line')
+  ok('ending: the void pulls the letters in and returns to the top', await page.waitForFunction(() => scrollY === 0 && document.activeElement?.tagName === 'H1', null, { timeout: 5000 }).then(() => true, () => false))
+  await close()
+}
+{
+  const { page, close } = await open('/about', { still: false })
+  await page.locator('.photo').scrollIntoViewIfNeeded(); await page.waitForTimeout(2500)
+  ok('about: the photo is loaded, visible and described', await page.locator('.photo img').evaluate((e) => e.complete && e.naturalWidth > 900 && e.alt.length > 20 && getComputedStyle(e.closest('.pane')).opacity === '1'))
+  const quote = page.locator('.quote'); await quote.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - innerHeight)); await page.waitForTimeout(300)
+  const before = await quote.locator('.w[data-lit]').count(); await quote.evaluate((e) => scrollTo(0, e.getBoundingClientRect().top + scrollY - 100)); await page.waitForTimeout(400)
+  ok('about: the quote lights up while scrolling', before === 0 && (await quote.locator('.w[data-lit]').count()) === (await quote.locator('.w').count()), String(before))
+  await close()
+}
+{
   const { page, problems, close } = await open('/lab', { still: false })
   await page.waitForSelector('.studio canvas'); await page.waitForSelector('.studio-stage [role=status]', { state: 'detached', timeout: 60000 })
   await page.fill('.slider input >> nth=0', '80'); await page.click('text=Show wireframe')
   ok('lab: mask controls respond', await page.isVisible('text=Show metal'))
+  await page.click('.tints >> text=Ice'); ok('lab: the mask changes its light', (await page.getAttribute('.tints button >> nth=1', 'aria-pressed')) === 'true')
   await page.locator('.studio canvas').evaluate((e) => e.scrollIntoView({ block: 'center' }))
   const turn = await page.inputValue('.slider input >> nth=1'), box = await page.locator('.studio canvas').boundingBox()
   await page.mouse.move(box.x + 200, box.y + 150); await page.mouse.down(); await page.mouse.move(box.x + 300, box.y + 150, { steps: 3 }); await page.mouse.up()
@@ -150,8 +191,9 @@ for (const [name, size] of [['computer', { width: 1366, height: 768 }], ['phone'
   const inside = () => page.locator('.chip').evaluateAll((c) => c.every((e) => { const r = e.getBoundingClientRect(), b = e.closest('.bin').getBoundingClientRect(); return r.bottom <= b.bottom + 14 && r.left >= b.left - 14 && r.right <= b.right + 14 }))
   const chip = page.locator('.chip', { hasText: 'Blender' }), spot = await chip.boundingBox()
   await page.mouse.move(spot.x + spot.width / 2, spot.y + spot.height / 2); await page.mouse.down(); await page.mouse.move(spot.x + spot.width / 2 + 60, spot.y - 150, { steps: 8 }); await page.waitForTimeout(500)
-  const up = (await chip.boundingBox()).y; await page.mouse.up(); await page.waitForTimeout(2500)
-  ok('lab: tools can be lifted, thrown, and land inside the box', up < spot.y - 50 && await inside())
+  const up = (await chip.boundingBox()).y; await page.mouse.up(); let settled = false
+  for (let i = 0; i < 20 && !settled; i++) { await page.waitForTimeout(500); settled = await inside() }
+  ok('lab: tools can be lifted, thrown, and land inside the box', up < spot.y - 50 && settled)
   await page.locator('#letters').scrollIntoViewIfNeeded(); await page.fill('#lab-word', 'Allan')
   ok('lab: letters retype', (await page.locator('.letters-line span').count()) === 5)
   await page.locator('#needles').scrollIntoViewIfNeeded(); await page.click('.needles')

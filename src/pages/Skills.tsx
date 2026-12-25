@@ -3,8 +3,6 @@ import { Galaxy } from '@/console/Galaxy'
 import { Decode, Pane, Title } from '@/console/Pane'
 import { colours, useStage } from '@/console/stage'
 
-const places = ['Safe Paws', 'CODEX7', 'This site'] as const
-
 export default function Skills() {
   useStage('layers', colours.blue, { size: 0.27, phone: { y: 0.27, size: 0.26 } })
   return (
@@ -13,11 +11,11 @@ export default function Skills() {
       <Galaxy />
       <Pane as="section" className="matrix">
         <table>
-          <thead><tr><th scope="col">Technology</th>{places.map((p) => <th key={p} scope="col">{p}</th>)}<th scope="col">Level</th></tr></thead>
+          <thead><tr><th scope="col">Technology</th><th scope="col">Where I used it</th><th scope="col">Level</th></tr></thead>
           {skills.map((g) => (
             <tbody key={g.id}>
-              <tr><th colSpan={5} scope="rowgroup">{g.name}</th></tr>
-              {g.tech.map((t) => <tr key={t.name}><th scope="row">{t.name}<span>{t.note}</span></th>{places.map((p) => <td key={p}>{t.usedIn.includes(p) ? <i role="img" aria-label="Used" /> : <span className="hidden">Not used</span>}</td>)}<td>{t.exploring ? 'Exploring' : 'In use'}</td></tr>)}
+              <tr><th colSpan={3} scope="rowgroup">{g.name}</th></tr>
+              {g.tech.map((t) => <tr key={t.name}><th scope="row">{t.name}<span>{t.note}</span></th><td>{t.usedIn.length ? t.usedIn.join(', ') : 'Not in a project yet'}</td><td>{t.exploring ? 'Exploring' : 'In use'}</td></tr>)}
             </tbody>
           ))}
         </table>

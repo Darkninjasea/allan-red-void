@@ -1,18 +1,20 @@
-export interface Tech { name: string; note: string; usedIn: ('Safe Paws' | 'CODEX7' | 'This site')[]; exploring?: boolean }
+export interface Tech { name: string; note: string; usedIn: ('Safe Paws' | 'CODEX7' | 'Solo Living Schedule' | 'Echo Atlas' | 'My Digital Twin V2' | 'Guinea Pig Bot HQ' | 'Pocket Planet' | 'This site')[]; exploring?: boolean }
 
 export const skills: { id: string; name: string; tech: Tech[] }[] = [
   { id: 'frontend', name: 'Front end', tech: [
-    { name: 'HTML', note: 'Structure and meaning.', usedIn: ['Safe Paws', 'CODEX7', 'This site'] },
-    { name: 'CSS', note: 'Layout and type.', usedIn: ['Safe Paws', 'CODEX7', 'This site'] },
-    { name: 'JavaScript', note: 'Everything that responds.', usedIn: ['Safe Paws', 'CODEX7', 'This site'] },
+    { name: 'HTML', note: 'Structure and meaning.', usedIn: ['Safe Paws', 'CODEX7', 'Guinea Pig Bot HQ', 'Pocket Planet', 'This site'] },
+    { name: 'CSS', note: 'Layout and type.', usedIn: ['Safe Paws', 'CODEX7', 'My Digital Twin V2', 'Guinea Pig Bot HQ', 'Pocket Planet', 'This site'] },
+    { name: 'JavaScript', note: 'Everything that responds.', usedIn: ['Safe Paws', 'CODEX7', 'My Digital Twin V2', 'Guinea Pig Bot HQ', 'Pocket Planet', 'This site'] },
+    { name: 'React', note: 'Used with AI beside me. Still learning it.', usedIn: ['Solo Living Schedule', 'Echo Atlas', 'My Digital Twin V2', 'This site'], exploring: true },
+    { name: 'TypeScript', note: 'Used with AI beside me. Still learning it.', usedIn: ['Solo Living Schedule', 'Echo Atlas', 'This site'], exploring: true },
   ] },
   { id: 'backend', name: 'Back end', tech: [
     { name: 'PHP', note: 'Server logic for the rescue platform.', usedIn: ['Safe Paws'] },
-    { name: 'Node.js', note: 'JavaScript on the server.', usedIn: ['CODEX7'] },
-    { name: 'Express.js', note: 'Routes for the library REST API.', usedIn: ['CODEX7'] },
+    { name: 'Node.js', note: 'JavaScript on the server.', usedIn: ['CODEX7', 'Solo Living Schedule'] },
+    { name: 'Express.js', note: 'Routes for the library REST API.', usedIn: ['CODEX7', 'Solo Living Schedule', 'Echo Atlas'] },
   ] },
   { id: 'database', name: 'Database', tech: [
-    { name: 'MySQL', note: 'Animals, adoptions, books and loans.', usedIn: ['Safe Paws', 'CODEX7'] },
+    { name: 'MySQL', note: 'Animals, books, budgets and notes.', usedIn: ['Safe Paws', 'CODEX7', 'Solo Living Schedule', 'Echo Atlas'] },
   ] },
   { id: 'creative', name: 'Creative', tech: [
     { name: 'GSAP', note: 'Animation timelines.', usedIn: ['This site'], exploring: true },

@@ -14,8 +14,8 @@ export const site = {
     experience: 'Beginner Vibe Coder',
   },
   email: 'allanarcilla29@gmail.com',
-  /** Put a photo in /public (for example /public/me.webp) and set its path here. */
-  portrait: null as null | { src: string; alt: string },
+  /** Put a photo in /public and set its name here. Null = no photo is shown. */
+  portrait: { src: 'allan.webp', alt: 'Allan at a cafe table, looking over the top of his glasses with his hands pressed together' } as null | { src: string; alt: string },
   /** Add real profile URLs only, for example { label: 'GitHub', url: 'https://…' }. Empty = nothing is shown. */
   socials: [] as { label: string; url: string }[],
   /** For example 'Open to school and freelance projects'. Null = nothing is shown. */
@@ -26,9 +26,9 @@ export interface RouteInfo { path: string; label: string; title: string; descrip
 
 export const routes: RouteInfo[] = [
   { path: '/', label: 'Home', title: 'Allan E. Arcilla Jr., creative developer',
-    description: 'Portfolio of Allan E. Arcilla Jr., a creative developer in Antipolo City, Philippines. Case studies of Safe Paws and CODEX7.' },
+    description: 'Portfolio of Allan E. Arcilla Jr., a creative developer in Antipolo City, Philippines. Case studies of Safe Paws, CODEX7, Solo Living Schedule, Echo Atlas and more.' },
   { path: '/work', label: 'Work', title: 'Work | Allan E. Arcilla Jr.',
-    description: 'Case studies of Safe Paws, a pet rescue and adoption platform, and CODEX7, a library management system.' },
+    description: 'Seven projects by Allan E. Arcilla Jr., from a pet rescue platform to a life-management app.' },
   { path: '/about', label: 'About', title: 'About | Allan E. Arcilla Jr.',
     description: 'Who Allan E. Arcilla Jr. is, how he works, what he has built and what he is learning next.' },
   { path: '/skills', label: 'Skills', title: 'Skills | Allan E. Arcilla Jr.',
