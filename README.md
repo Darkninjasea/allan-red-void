@@ -1,5 +1,9 @@
 # Allan E. Arcilla Jr., portfolio
 
+**Live site: https://darkninjasea.github.io/allan-red-void/**
+
+[![The cyber mask from the site, beside the name Allan E. Arcilla Jr.](public/og.jpg)](https://darkninjasea.github.io/allan-red-void/)
+
 ALLAN.RED VOID, version 2. A portfolio designed as a sci-fi control screen. React, TypeScript and Vite.
 
 ## Run it
