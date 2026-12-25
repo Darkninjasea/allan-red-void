@@ -10,6 +10,7 @@ import { routes, site } from '../src/data/site.ts'
 
 const dist = new URL('../dist/', import.meta.url).pathname
 const url = (loadEnv('production', new URL('..', import.meta.url).pathname).VITE_SITE_URL ?? '').replace(/\/$/, '')
+const origin = url && new URL(url).origin
 const shell = await readFile(join(dist, 'index.html'), 'utf8')
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
@@ -34,11 +35,13 @@ function render({ path, title, description, noindex }) {
     .replace(/(<meta name="description" content=")[^"]*/, `$1${esc(description)}`)
     .replace(/(<meta property="og:title" content=")[^"]*/, `$1${esc(title)}`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${esc(description)}`)
-    .replace(/(<meta property="og:image" content=")([^"]*)/, `$1${url}$2`)
+    .replace(/(<meta property="og:image" content=")([^"]*)/, `$1${origin}$2`)
     .replace(/\s*<meta name="claude:search"[^>]*>/, '')
     .replace('</head>', `${head}</head>`)
 }
 
+// On hosts that prefer a folder to a file of the same name, /work must still open.
+await mkdir(join(dist, 'work'), { recursive: true }); await writeFile(join(dist, 'work', 'index.html'), render(pages.find((p) => p.path === '/work')))
 for (const page of pages) {
   const file = join(dist, page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`)
   await mkdir(dirname(file), { recursive: true })
@@ -47,4 +50,5 @@ for (const page of pages) {
 await writeFile(join(dist, '404.html'), render({ path: '/404', title: `Page not found | ${site.person.name}`, description: 'This page does not exist.', noindex: true }))
 await writeFile(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n${url ? `Sitemap: ${url}/sitemap.xml\n` : ''}`)
 if (url) await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${url}${p.path}</loc></url>`).join('\n')}\n</urlset>\n`)
+await writeFile(join(dist, '.nojekyll'), '')
 console.log(`Wrote ${pages.length} pages, 404.html and robots.txt${url ? ', sitemap.xml' : '. Set VITE_SITE_URL to add sitemap.xml and canonical links'}.`)

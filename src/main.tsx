@@ -12,6 +12,9 @@ import { prefersStill, session, setStill } from './lib/env'
 import { App } from './app/App'
 import { Router } from './app/router'
 
+// A host may add a slash to the end of an address; the pages are known without it.
+if (import.meta.env.MODE !== 'preview' && location.pathname !== import.meta.env.BASE_URL && location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname.replace(/\/+$/, '') + location.search + location.hash)
+
 // The arrival plays once per visit, on the homepage only, and any key or tap skips it.
 if ((location.hash || location.pathname.replace(/index\.html$/, '').split('/').pop()) === '' && !prefersStill() && !session.get('arrived')) { stage.arriving = true; document.documentElement.classList.add('arriving') }
 

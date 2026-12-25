@@ -18,6 +18,6 @@ function HashSync() {
 }
 
 export function Router({ children }: { children: ReactNode }) {
-  if (import.meta.env.MODE !== 'preview') return <BrowserRouter>{children}</BrowserRouter>
+  if (import.meta.env.MODE !== 'preview') return <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>{children}</BrowserRouter>
   return <MemoryRouter initialEntries={[toPath(location.hash)]}><HashSync />{children}</MemoryRouter>
 }

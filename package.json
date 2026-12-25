@@ -7,6 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
+    "build:pages": "BASE_PATH=/allan-red-void/ VITE_SITE_URL=https://darkninjasea.github.io/allan-red-void npm run build",
     "build:preview": "tsc --noEmit && vite build --mode preview",
     "preview": "vite preview",
     "test": "node scripts/qa.mjs"

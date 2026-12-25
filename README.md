@@ -37,6 +37,7 @@ Everything that starts with `VITE_` is visible in the browser. Never put a passw
 ## Put it online
 
 **Vercel:** import the repository. The build command is `npm run build` and the output folder is `dist`. `vercel.json` also redirects the old page addresses.
+**GitHub Pages:** the finished site lives on the `gh-pages` branch, made with `npm run build:pages`. In the repository, Settings, Pages must point at that branch.
 **Netlify, Cloudflare Pages:** same build command and output folder.
 
 Set `VITE_SITE_URL` to your live address in the host's environment variables, then deploy again. That adds canonical links, `sitemap.xml` and an absolute address for the share image.
